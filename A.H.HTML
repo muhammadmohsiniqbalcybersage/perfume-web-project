@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scents n Stories | Final Professional Assignment</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root { --gold: #b59410; --dark: #1a1a1a; --sale-red: #e74c3c; --tester-bg: #f8f9fa; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; scroll-behavior: smooth; }
+        body { background-color: #fff; overflow-x: hidden; }
+
+        /* WhatsApp Floating Button */
+        .whatsapp-btn { position: fixed; bottom: 30px; right: 30px; background: #25d366; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 30px; z-index: 2000; box-shadow: 0 5px 15px rgba(0,0,0,0.3); text-decoration: none; transition: 0.3s; }
+
+        /* Navigation & Header */
+        .top-bar { background: var(--dark); color: #fff; text-align: center; padding: 8px; font-size: 0.75rem; letter-spacing: 1px; }
+        header { background: #fff; box-shadow: 0 2px 15px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1050; }
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; }
+        .logo { font-size: 1.6rem; font-weight: 800; text-decoration: none; color: var(--dark); }
+        .logo span { color: var(--gold); }
+        .nav-links { list-style: none; display: flex; margin: 0; }
+        .nav-links a { text-decoration: none; color: var(--dark); font-weight: 600; margin: 0 15px; text-transform: uppercase; font-size: 0.85rem; }
+        .nav-icons a { color: var(--dark); margin-left: 20px; text-decoration: none; position: relative; font-size: 1.2rem; cursor: pointer; }
+        .cart-count { position: absolute; top: -10px; right: -12px; background: var(--gold); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 50%; border: 2px solid #fff; }
+
+        /* Search Box Logic */
+        #searchBox { height: 0; overflow: hidden; transition: 0.4s; background: #f8f8f8; display: flex; align-items: center; justify-content: center; }
+        #searchBox.open { height: 70px; border-bottom: 1px solid #ddd; }
+
+        /* Side Cart Drawer */
+        #cartDrawer { position: fixed; top: 0; right: -400px; width: 350px; height: 100%; background: #fff; box-shadow: -5px 0 15px rgba(0,0,0,0.1); z-index: 3000; transition: 0.4s; padding: 25px; display: flex; flex-direction: column; }
+        #cartDrawer.open { right: 0; }
+        .cart-item { display: flex; justify-content: space-between; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+
+        /* Hero Slider */
+        .hero { height: 75vh; position: relative; display: flex; align-items: center; justify-content: center; text-align: center; color: white; overflow: hidden; }
+        .hero-slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; opacity: 0; transition: opacity 1s; z-index: -1; }
+        .hero-slide.active { opacity: 1; }
+        .hero-slide::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.45); }
+
+        /* Deals, Testers & Shop Sections */
+        .deals-section { background: #fff0f0; padding: 60px 0; border-top: 2px solid #fee; }
+        .deal-card { background: white; border-radius: 12px; padding: 20px; text-align: center; border: 2px dashed var(--sale-red); }
+        .tester-section { padding: 80px 0; background-color: var(--tester-bg); }
+        .product-card { border: none; transition: 0.4s; background: #fff; margin-bottom: 30px; text-align: center; position: relative; }
+        .img-wrapper { height: 320px; overflow: hidden; border-radius: 8px; position: relative; }
+        .img-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+        .add-btn { width: 100%; padding: 10px; background: var(--dark); color: white; border: none; font-weight: 600; margin-top: 10px; }
+        .add-btn:hover { background: var(--gold); }
+
+        /* About & Contact */
+        .about-section { padding: 100px 0; background: #fff; }
+        .about-img-box img { width: 100%; border-radius: 15px; box-shadow: 15px 15px 0 var(--gold); }
+        .contact-section { padding: 80px 0; background-color: #fafafa; border-top: 1px solid #eee; }
+        .contact-card { background: #fff; padding: 30px; border-radius: 15px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .social-icons a { display: inline-flex; width: 45px; height: 45px; background: var(--dark); color: #fff; border-radius: 50%; align-items: center; justify-content: center; margin: 0 8px; text-decoration: none; }
+
+        footer { background: var(--dark); color: #aaa; padding: 40px 0; text-align: center; }
+        .menu-toggle { display: none; font-size: 1.5rem; cursor: pointer; }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .nav-links.active { display: flex; position: absolute; top: 100%; left: 0; width: 100%; background: #fff; flex-direction: column; padding: 20px; box-shadow: 0 10px 10px rgba(0,0,0,0.1); z-index: 100; }
+            .menu-toggle { display: block; }
+        }
+    </style>
+</head>
+<body>
+
+    <a href="https://wa.me/923001234567" class="whatsapp-btn" target="_blank"><i class="fab fa-whatsapp"></i></a>
+
+    <div id="cartDrawer">
+        <div class="d-flex justify-content-between border-bottom pb-3">
+            <h5 class="fw-bold">Your Bag</h5>
+            <i class="fas fa-times" onclick="toggleCart()" style="cursor:pointer"></i>
+        </div>
+        <div id="cartItemsList" class="flex-grow-1 pt-3 overflow-auto"><p class="text-center text-muted mt-5">Bag is empty</p></div>
+        <div class="border-top pt-3">
+            <h6 class="fw-bold d-flex justify-content-between">Total: <span id="cartTotalDisplay">Rs. 0</span></h6>
+            <button class="btn btn-dark w-100 mt-2 py-2 fw-bold" data-bs-toggle="modal" data-bs-target="#paymentModal">CHECKOUT</button>
+        </div>
+    </div>
+
+    <div class="modal fade" id="paymentModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header"><h5 class="modal-title fw-bold">Order Details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                <div class="modal-body">
+                    <form id="checkoutForm">
+                        <div class="mb-3"><label class="form-label small fw-bold">Full Name</label><input type="text" id="custName" class="form-control" required></div>
+                        <div class="mb-3"><label class="form-label small fw-bold">Address</label><textarea id="custAddr" class="form-control" rows="2" required></textarea></div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Payment Method</label>
+                            <select class="form-select" id="payMethod" required>
+                                <option value="JazzCash (0300-1112223)">JazzCash (0300-1112223)</option>
+                                <option value="EasyPaisa (0345-4445556)">EasyPaisa (0345-4445556)</option>
+                                <option value="Bank Transfer (HBL: 123456789)">Bank Account (HBL Bank: 123456789)</option>
+                                <option value="COD">Cash on Delivery</option>
+                            </select>
+                        </div>
+                        <div class="mb-3"><label class="form-label small fw-bold">Payment Proof (Screenshot)</label><input type="file" id="payProof" class="form-control"></div>
+                        <button type="submit" class="btn btn-success w-100 fw-bold">CONFIRM VIA WHATSAPP</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="top-bar">🔥 MEGA SALE: UP TO 50% OFF ON ALL IMPRESSIONS 🔥</div>
+        <div id="searchBox"><input type="text" id="searchInput" class="form-control w-50" placeholder="Search for perfumes..." onkeyup="filterItems()"></div>
+        <nav class="nav-container">
+            <a href="#" class="logo">SCENTS<span>STORIES</span></a>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#deals">Deals</a></li>
+                <li><a href="#testers">Testers</a></li>
+                <li><a href="#shop">Shop</a></li>
+                <li><a href="track.html" target="_blank" style="color:var(--sale-red)">Track Order</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="nav-icons">
+                <a onclick="toggleSearch()"><i class="fas fa-search"></i></a>
+                <a onclick="toggleCart()"><i class="fas fa-shopping-bag"></i><span class="cart-count" id="cartBadge">0</span></a>
+                <div class="menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('active')"><i class="fas fa-bars"></i></div>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="hero-slide active" style="background-image: url('https://images.pexels.com/photos/1961789/pexels-photo-1961789.jpeg?w=1600');"></div>
+        <div class="hero-slide" style="background-image: url('https://images.pexels.com/photos/258244/pexels-photo-258244.jpeg?w=1600');"></div>
+        <div class="hero-content text-white"><h1 class="display-3 fw-bold">Elegance In Every Drop</h1><p class="fs-4">Luxury impressions crafted for the bold.</p></div>
+    </section>
+
+    <section class="deals-section" id="deals">
+        <div class="container text-center">
+            <h2 class="fw-bold text-danger mb-5">BEST SALE DEALS 🔥</h2>
+            <div class="row g-4">
+                <div class="col-md-4"><div class="deal-card"><h4>Buy 1 Get 1</h4><button class="btn btn-danger btn-sm" onclick="addToBag('Deal: B1G1', 2500)">Claim</button></div></div>
+                <div class="col-md-4"><div class="deal-card"><h4>50% OFF</h4><button class="btn btn-danger btn-sm" onclick="addToBag('Deal: 50% Off', 1500)">Claim</button></div></div>
+                <div class="col-md-4"><div class="deal-card"><h4>Bundle Pack</h4><button class="btn btn-danger btn-sm" onclick="addToBag('Deal: Bundle', 4500)">Claim</button></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="tester-section" id="testers">
+        <div class="container text-center">
+            <h2 class="fw-bold mb-5">Tester Collection</h2>
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-6"><div class="product-card"><div class="img-wrapper"><img src="https://images.pexels.com/photos/4736021/pexels-photo-4736021.jpeg?w=400"></div><h6>Oud Tester</h6><p class="text-gold fw-bold">Rs. 450</p><button class="add-btn" onclick="addToBag('Oud Tester', 450)">Add</button></div></div>
+                <div class="col-lg-3 col-md-6"><div class="product-card"><div class="img-wrapper"><img src="https://images.pexels.com/photos/4041391/pexels-photo-4041391.jpeg?w=400"></div><h6>Rose Tester</h6><p class="text-gold fw-bold">Rs. 450</p><button class="add-btn" onclick="addToBag('Rose Tester', 450)">Add</button></div></div>
+                <div class="col-lg-3 col-md-6"><div class="product-card"><div class="img-wrapper"><img src="https://images.pexels.com/photos/3059609/pexels-photo-3059609.jpeg?w=400"></div><h6>Amber Tester</h6><p class="text-gold fw-bold">Rs. 450</p><button class="add-btn" onclick="addToBag('Amber Tester', 450)">Add</button></div></div>
+                <div class="col-lg-3 col-md-6"><div class="product-card"><div class="img-wrapper"><img src="https://images.pexels.com/photos/965989/pexels-photo-965989.jpeg?w=400"></div><h6>Musk Tester</h6><p class="text-gold fw-bold">Rs. 450</p><button class="add-btn" onclick="addToBag('Musk Tester', 450)">Add</button></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container py-5" id="shop">
+        <h2 class="text-center fw-bold mb-5">Full Size Collection</h2>
+        <div class="row" id="productGrid"></div>
+    </section>
+
+    <section class="about-section" id="about">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6 about-img-box"><img src="https://images.pexels.com/photos/15196690/pexels-photo-15196690.jpeg?w=800"></div>
+                <div class="col-md-6 ps-md-5">
+                    <h2>Our Journey</h2>
+                    <p>Since 2021, we have been crafting the finest perfume impressions in Lahore. Our mission is to make luxury scents affordable for everyone with high longevity.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact-section" id="contact">
+        <div class="container">
+            <h2 class="text-center fw-bold mb-5">Contact Us</h2>
+            <div class="row g-4">
+                <div class="col-md-4"><div class="contact-card"><h5>Call Us</h5><p>+92 300 1234567</p></div></div>
+                <div class="col-md-4"><div class="contact-card"><h5>Email</h5><p>info@scents.pk</p></div></div>
+                <div class="col-md-4"><div class="contact-card"><h5>Location</h5><p>LGU Sector C, Lahore.</p></div></div>
+            </div>
+            <div class="text-center mt-5 social-icons">
+                <a href="#" class="fb"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="ig"><i class="fab fa-instagram"></i></a>
+                <a href="https://wa.me/923001234567" class="wa"><i class="fab fa-whatsapp"></i></a>
+            </div>
+        </div>
+    </section>
+
+    <footer><p>Project by <b>Muhammad Mohsin Iqbal</b> &copy; 2026</p></footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleCart() { document.getElementById('cartDrawer').classList.toggle('open'); }
+        function toggleSearch() { document.getElementById('searchBox').classList.toggle('open'); }
+
+        const slides = document.querySelectorAll('.hero-slide');
+        let current = 0;
+        setInterval(() => { slides[current].classList.remove('active'); current = (current + 1) % slides.length; slides[current].classList.add('active'); }, 4000);
+
+        const perfumes = [
+            {name:"Midnight Oud", price:1850, img:"https://images.pexels.com/photos/965989/pexels-photo-965989.jpeg?w=400"},
+            {name:"Oceanic Blue", price:1600, img:"https://images.pexels.com/photos/1961789/pexels-photo-1961789.jpeg?w=400"},
+            {name:"Golden Dust", price:2400, img:"https://images.pexels.com/photos/3059609/pexels-photo-3059609.jpeg?w=400"},
+            {name:"Velvet Rose", price:1950, img:"https://images.pexels.com/photos/4041391/pexels-photo-4041391.jpeg?w=400"}
+        ];
+
+        const grid = document.getElementById('productGrid');
+        for(let i=0; i<4; i++){
+            perfumes.forEach(p => {
+                grid.innerHTML += `<div class="col-lg-3 col-md-6 mb-4 product-item" data-name="${p.name.toLowerCase()}"><div class="product-card"><div class="img-wrapper"><img src="${p.img}"></div><h6 class="fw-bold mt-2">${p.name}</h6><p class="text-warning fw-bold">Rs. ${p.price}</p><button class="add-btn" onclick="addToBag('${p.name}', ${p.price})">ADD TO BAG</button></div></div>`;
+            });
+        }
+
+        let cart = []; let total = 0;
+        function addToBag(name, price) {
+            cart.push({name, price}); total += price;
+            document.getElementById('cartBadge').innerText = cart.length;
+            document.getElementById('cartTotalDisplay').innerText = "Rs. " + total.toLocaleString();
+            const list = document.getElementById('cartItemsList');
+            if(cart.length === 1) list.innerHTML = '';
+            list.innerHTML += `<div class="cart-item d-flex justify-content-between mb-2"><span>${name}</span><b>Rs. ${price}</b></div>`;
+            if(!document.getElementById('cartDrawer').classList.contains('open')) toggleCart();
+        }
+
+        function filterItems() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            document.querySelectorAll('.product-item').forEach(item => {
+                item.style.display = item.dataset.name.includes(q) ? "block" : "none";
+            });
+        }
+
+        /* --- UPDATED WHATSAPP LOGIC --- */
+        document.getElementById('checkoutForm').onsubmit = (e) => {
+            e.preventDefault();
+            
+            const orderId = "SNS-" + Math.floor(100000 + Math.random() * 900000);
+            const name = document.getElementById('custName').value;
+            const method = document.getElementById('payMethod').value;
+            const items = cart.map(i => i.name).join(', ');
+
+            // ADMIN SYNC
+            let history = JSON.parse(localStorage.getItem("order_history")) || [];
+            history.push({ 
+                id: orderId, name: name, status: "Pending", loc: "Warehouse", 
+                items: items, total: total, payment: method, time: new Date().toLocaleString() 
+            });
+            localStorage.setItem("order_history", JSON.stringify(history));
+
+            // UNIQUE WHATSAPP MESSAGE FORMAT
+            const msg = `*🛍️ SCENTS n STORIES*%0A` +
+                        `Hello! Thank you for choosing us. We have received your order request.%0A%0A` +
+                        `🆔 *Order ID:* ${orderId}%0A` +
+                        `👤 *Name:* ${name}%0A` +
+                        `📦 *Items:* ${items}%0A` +
+                        `💰 *Total Payment:* Rs. ${total}%0A` +
+                        `💳 *Payment Method:* ${method}%0A%0A` +
+                        `--------------------------%0A` +
+                        `*Status:* Waiting for Verification ID & Packing 📦%0A` +
+                        `--------------------------%0A` +
+                        `_Please attach your payment screenshot above._%0A%0A` +
+                        `*Thank you so much!*`;
+
+            window.open(`https://wa.me/923001234567?text=${msg}`, '_blank');
+            
+            alert(`Order ID: ${orderId}\nSuccess! Redirecting to WhatsApp...`);
+            location.reload();
+        };
+    </script>
+</body>
+</html>
